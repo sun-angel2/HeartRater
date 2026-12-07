@@ -32,6 +32,7 @@ graph TD
 | `size` | 60 | HUD 字号（30–150，滚轮可调） |
 | `color` | `""` | 固定颜色 `#RRGGBB`，留空按区间变色 |
 | `hud_visible` / `hud_x` / `hud_y` | true / 自动 | 悬浮窗显隐与位置记忆 |
+| `click_through` | false | 悬浮窗鼠标穿透（开启后不响应任何鼠标操作） |
 | `web` | false | 启动时自动开 Web 服务（端口 8088） |
 | `mqtt` | false | 启动时自动开 MQTT 云同步 |
 | `topic` | `iqoo_watch_share/hr_data` | MQTT 频道，建议改成私有频道 |
@@ -43,6 +44,12 @@ graph TD
 
 - `hr` 为 0 表示离线或超过 6 秒未收到数据（旧数据不会一直挂着）。
 - Web 服务同时绑定 IPv4 `0.0.0.0` 与 IPv6 `::`，开关关闭时真正停止监听。
+
+## 崩溃日志 `hr_error.log`
+
+与 exe 同目录，只在软件出错时写入，内容是时间、出错位置（主线程 / 后台线程 / 界面回调）和完整的堆栈。正常运行时不会生成这个文件。反馈问题时把它附在 Issue 里即可。
+
+软件退出后如果 `hr_error.log` 里有内容，说明运行期间出现过错误，即使界面当时没有提示。
 
 ## MQTT 私有频道
 
@@ -80,11 +87,11 @@ Broker 为公共 `broker.emqx.io:1883`（网页走 WSS 8084），如需自建改
 
 ```bash
 pip install -r requirements.txt pyinstaller
-pyinstaller HeartRateMonitor_v4.2.spec
-# 产物在 dist/HeartRateMonitor_v4.2.exe
+pyinstaller HeartRateMonitor_v4.3.spec
+# 产物在 dist/HeartRateMonitor_v4.3.exe
 ```
 
-或直接双击 `v4.2编译.bat`。BLE 依赖 bleak 的 WinRT 后端，打包钩子会自动收集。
+或直接双击 `v4.3编译.bat`。BLE 依赖 bleak 的 WinRT 后端，打包钩子会自动收集。图标来自 `assets/app.ico`，同时作为 exe 文件图标和窗口图标；`assets/` 目录会一并打包进 exe。
 
 ## 目录结构
 
@@ -94,10 +101,12 @@ HR-Sync-2-mc.py           MC 计分板同步网关
 index.html                网页观看端（MQTT 订阅）
 sender.html               网页发送端（Web Bluetooth + MQTT 发布）
 pulsoid.html              Pulsoid Widget 嵌入页（?id= / ?url= 可覆盖）
-HeartRateMonitor_v4.2.spec / v4.2编译.bat   打包配置
+assets/                   图标（app.ico 多尺寸，icon.png 512px）
+docs/                     进阶文档与界面截图
+HeartRateMonitor_v4.3.spec / v4.3编译.bat   打包配置
 mc_sync_config.example.json  MC 网关配置模板
 requirements.txt          Python 依赖
-Readings.md               代码阅读报告
+Readings.md               代码导读
 ```
 
 ## BLE 协议

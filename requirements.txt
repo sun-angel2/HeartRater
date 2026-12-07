@@ -2,5 +2,6 @@ customtkinter>=5.2
 bleak>=0.22
 flask>=3.0
 paho-mqtt>=2.0
+pillow>=10.0
 requests>=2.31
 mcrcon>=0.7

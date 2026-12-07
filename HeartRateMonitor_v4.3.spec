@@ -9,6 +9,8 @@ hiddenimports = []
 for pkg in ('customtkinter', 'bleak'):
     d, b, h = collect_all(pkg)
     datas += d; binaries += b; hiddenimports += h
+# 图标：窗口图标 + 界面内展示
+datas += [('assets/app.ico', 'assets'), ('assets/icon.png', 'assets')]
 
 # 旧版 bleak 走 winsdk，新版走 winrt-* 包；按当前环境自适应
 if importlib.util.find_spec('winsdk'):
@@ -38,7 +40,8 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='HeartRateMonitor_v4.2',
+    name='HeartRateMonitor_v4.3',
+    icon='assets/app.ico',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
