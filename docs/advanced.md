@@ -33,6 +33,8 @@ graph TD
 | `color` | `""` | 固定颜色 `#RRGGBB`，留空按区间变色 |
 | `hud_visible` / `hud_x` / `hud_y` | true / 自动 | 悬浮窗显隐与位置记忆 |
 | `click_through` | false | 悬浮窗鼠标穿透（开启后不响应任何鼠标操作） |
+| `win_w` / `win_h` / `win_x` / `win_y` | 自动 | 窗口大小和位置，退出时保存 |
+| `win_max` | false | 上次退出时窗口是否处于最大化状态 |
 | `web` | false | 启动时自动开 Web 服务（端口 8088） |
 | `mqtt` | false | 启动时自动开 MQTT 云同步 |
 | `topic` | `iqoo_watch_share/hr_data` | MQTT 频道，建议改成私有频道 |

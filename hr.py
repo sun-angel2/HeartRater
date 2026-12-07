@@ -68,6 +68,7 @@ DEFAULT_CFG = {
     "size": 60, "color": "", "hud_visible": True, "hud_x": None, "hud_y": None,
     "click_through": False, "web": False, "mqtt": False, "topic": DEFAULT_TOPIC,
     "last_address": "", "last_name": "", "autoconnect": True,
+    "win_w": None, "win_h": None, "win_x": None, "win_y": None, "win_max": False,
 }
 
 # ---------------- 配色 ----------------
@@ -158,6 +159,15 @@ def acquire_single_instance():
                                          "HeartRater", 0x40)
         return False
     return True
+
+
+def virtual_screen():
+    """所有显示器合在一起的虚拟桌面范围：(x, y, 宽, 高)。"""
+    try:
+        u = ctypes.windll.user32
+        return u.GetSystemMetrics(76), u.GetSystemMetrics(77), u.GetSystemMetrics(78), u.GetSystemMetrics(79)
+    except Exception:
+        return 0, 0, 1920, 1080
 
 
 def set_app_user_model_id():
@@ -720,7 +730,7 @@ class HRControlApp(ctk.CTk):
         super().__init__(fg_color=BG)
         self.cfg = load_cfg()
         self.title(APP_NAME)
-        self.resizable(False, False)
+        self.resizable(True, True)
         self._closing = False
         self._save_job = None
         self._tick_job = None
@@ -749,7 +759,8 @@ class HRControlApp(ctk.CTk):
 
         if SHOT_PATH:
             self.geometry("+80+60")
-            self.tabs.set(["悬浮窗", "远程分享", "关于"][SHOT_TAB])
+            self._restore_tab = ["悬浮窗", "远程分享", "关于"][SHOT_TAB]
+            self.tabs.set(self._restore_tab)
             self._start_demo()
             self.attributes("-topmost", True)
             self.hr_widget.withdraw()
@@ -773,7 +784,9 @@ class HRControlApp(ctk.CTk):
     def _setup_ui(self):
         # 顶栏
         header = ctk.CTkFrame(self, fg_color="transparent")
-        header.pack(fill="x", padx=16, pady=(14, 8))
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_rowconfigure(1, weight=1)              # 多出来的高度全部给状态卡
+        header.grid(row=0, column=0, sticky="ew", padx=16, pady=(14, 8))
         try:
             self._logo = ctk.CTkImage(Image.open(ICON_PNG), size=(40, 40))
             ctk.CTkLabel(header, image=self._logo, text="").pack(side="left", padx=(0, 10))
@@ -784,7 +797,7 @@ class HRControlApp(ctk.CTk):
 
         # 状态卡
         card = ctk.CTkFrame(self, fg_color=CARD, corner_radius=16)
-        card.pack(fill="x", padx=16, pady=(0, 10))
+        card.grid(row=1, column=0, sticky="nsew", padx=16, pady=(0, 10))
         self.status_dot = ctk.CTkLabel(card, text="●", font=("Arial", 15), text_color=DANGER)
         self.status_dot.grid(row=0, column=0, padx=(16, 4), pady=(12, 0), sticky="w")
         self.conn_label = ctk.CTkLabel(card, text="未连接", font=F(13, "bold"), text_color=TEXT, anchor="w")
@@ -798,16 +811,17 @@ class HRControlApp(ctk.CTk):
         self.big_label = ctk.CTkLabel(card, text="--", font=NUM(62), text_color=MUTED)
         self.big_label.grid(row=2, column=0, columnspan=3, pady=(4, 0))
         ctk.CTkLabel(card, text="BPM", font=F(11), text_color=MUTED).grid(row=3, column=0, columnspan=3)
-        chart_frame = ctk.CTkFrame(card, fg_color="transparent", height=52)
-        chart_frame.grid(row=4, column=0, columnspan=3, padx=(16, 16), pady=(6, 14), sticky="we")
-        self.chart = Sparkline(chart_frame)
+        self.chart_frame = ctk.CTkFrame(card, fg_color="transparent", height=52)
+        self.chart_frame.grid(row=4, column=0, columnspan=3, padx=(16, 16), pady=(6, 14), sticky="nsew")
+        self.chart = Sparkline(self.chart_frame)
         self.chart.pack(fill="both", expand=True)
         card.grid_columnconfigure(1, weight=1)
+        card.grid_rowconfigure(4, weight=1)              # 窗口拉高或压低时，多出或缺少的高度都由折线图承担
 
         # 设备连接
-        ctk.CTkLabel(self, text="设备", font=F(13, "bold"), text_color=TEXT, anchor="w").pack(fill="x", padx=20, pady=(2, 6))
+        ctk.CTkLabel(self, text="设备", font=F(13, "bold"), text_color=TEXT, anchor="w").grid(row=2, column=0, sticky="w", padx=20, pady=(2, 6))
         row = ctk.CTkFrame(self, fg_color="transparent")
-        row.pack(fill="x", padx=16)
+        row.grid(row=3, column=0, sticky="ew", padx=16)
         self.scan_button = ctk.CTkButton(row, text="扫描设备", width=84, height=36, corner_radius=10,
                                          fg_color=CARD2, hover_color=CARD2_HOVER, border_width=1,
                                          border_color=LINE, text_color=TEXT, font=F(13),
@@ -824,12 +838,12 @@ class HRControlApp(ctk.CTk):
         self.connect_button = ctk.CTkButton(self, text="连接设备", height=40, corner_radius=10, font=F(13, "bold"),
                                             fg_color=ACCENT, hover_color=ACCENT_HOVER, state="disabled",
                                             command=self._on_connect_button)
-        self.connect_button.pack(fill="x", padx=16, pady=(10, 4))
+        self.connect_button.grid(row=4, column=0, sticky="ew", padx=16, pady=(10, 4))
         self.autoconnect_var = ctk.BooleanVar(value=bool(self.cfg.get("autoconnect", True)))
         ctk.CTkCheckBox(self, text="下次启动自动连接上次的设备", variable=self.autoconnect_var,
                         command=self._save_autoconnect, font=F(12), text_color=MUTED,
                         fg_color=ACCENT, hover_color=ACCENT_HOVER, checkmark_color="#FFFFFF",
-                        border_color="#5A5A68", checkbox_height=18, checkbox_width=18).pack(pady=(2, 10))
+                        border_color="#5A5A68", checkbox_height=18, checkbox_width=18).grid(row=5, column=0, pady=(2, 10))
 
         # 标签页
         self.tabs = ctk.CTkTabview(self, width=388, height=252, corner_radius=14, fg_color=CARD,
@@ -838,14 +852,60 @@ class HRControlApp(ctk.CTk):
                                    segmented_button_unselected_color=CARD,
                                    segmented_button_unselected_hover_color="#26262D",
                                    segmented_button_fg_color=TEXT, text_color=MUTED)
-        self.tabs.pack(fill="x", padx=16, pady=(0, 8))
+        self.tabs.grid(row=6, column=0, sticky="ew", padx=16, pady=(0, 8))
         for name in ("悬浮窗", "远程分享", "关于"):
             self.tabs.add(name)
         self._build_hud_tab(self.tabs.tab("悬浮窗"))
         self._build_share_tab(self.tabs.tab("远程分享"))
         self._build_about_tab(self.tabs.tab("关于"))
 
-        ctk.CTkLabel(self, text="手表需停留在心率页面 · 断线会自动重连", font=F(11), text_color=MUTED).pack(pady=(0, 12))
+        ctk.CTkLabel(self, text="手表需停留在心率页面 · 断线会自动重连", font=F(11), text_color=MUTED).grid(row=7, column=0, pady=(0, 12))
+        self._fit_window()
+
+    def _fit_window(self):
+        """三个标签页等高；窗口可自由缩放，并记住上次的大小和位置。"""
+        try:
+            scale = self.tabs._get_widget_scaling()
+            req = 0
+            for n in ("悬浮窗", "远程分享", "关于"):     # 逐个切换，量出内容最多的那个标签页需要的高度
+                self.tabs.set(n)
+                self.update_idletasks()
+                req = max(req, self.tabs.winfo_reqheight())
+            self.tabs.set("悬浮窗")
+            self.tabs.configure(height=max(252, int(math.ceil(req / scale))))
+            self.update_idletasks()
+            self.tabs.grid_propagate(False)       # 高度只由这里决定，切换标签页时窗口不再跳动
+            # set() 会在 100ms 后隐藏其它标签页，上面的连续切换会把当前页也隐藏掉，这里再显示一次
+            self._restore_tab = "悬浮窗"
+            self.after(200, self._restore_current_tab)
+            # 默认大小 = 刚好放下全部内容；允许再缩小一些，缩小时折线图变矮
+            ch = int(60 * scale)                       # 折线图默认高度随系统缩放变化
+            self.chart.configure(height=ch)
+            self.update_idletasks()
+            mw, mh = self.winfo_reqwidth(), self.winfo_reqheight()
+            dw, dh = 40, ch - 36
+            self.minsize(mw - dw, mh - dh)
+            vx, vy, vw, vh = virtual_screen()           # 多显示器时按整个虚拟桌面计算
+            w = min(max(mw - dw, int(self.cfg.get("win_w") or mw)), vw - 40)
+            h = min(max(mh - dh, int(self.cfg.get("win_h") or mh)), vh - 80)
+            x, y = self.cfg.get("win_x"), self.cfg.get("win_y")
+            if x is None or y is None:
+                sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
+                x, y = (sw - w) // 2, max(0, (sh - h) // 2 - 40)
+            elif not (vx - w + 140 <= int(x) <= vx + vw - 140 and vy <= int(y) <= vy + vh - 100):
+                x, y = vx + 60, vy + 60                  # 上次的位置已不在任何屏幕上（如拔掉了外接显示器）
+            self.geometry(f"{w}x{h}+{int(x)}+{int(y)}")
+            if self.cfg.get("win_max"):
+                self.state("zoomed")
+        except Exception:
+            log_exception("FIT-WINDOW", traceback.format_exc())
+
+    def _restore_current_tab(self):
+        if not self._closing:
+            try:
+                self.tabs.set(self._restore_tab)
+            except tk.TclError:
+                pass
 
     def _build_hud_tab(self, tab):
         top = ctk.CTkFrame(tab, fg_color="transparent")
@@ -893,6 +953,9 @@ class HRControlApp(ctk.CTk):
         for col, txt in ((OK, "＜100 轻松"), (WARN, "100–120 燃脂"), (ORANGE, "120–140 有氧"), (DANGER, "＞140 极限")):
             ctk.CTkLabel(legend, text="●", font=("Arial", 12), text_color=col).pack(side="left", padx=(0, 3))
             ctk.CTkLabel(legend, text=txt, font=F(11), text_color=MUTED).pack(side="left", padx=(0, 10))
+        ctk.CTkLabel(tab, text="悬浮窗预览", font=F(11), text_color=MUTED, anchor="w").pack(fill="x", padx=14, pady=(12, 0))
+        self.preview_label = ctk.CTkLabel(tab, text="--", font=NUM(34), text_color=MUTED, height=48)
+        self.preview_label.pack(fill="x", padx=14)
 
     def _build_share_tab(self, tab):
         self.web_var = ctk.BooleanVar(value=False)
@@ -1211,6 +1274,7 @@ class HRControlApp(ctk.CTk):
         if big != self._big_cache:
             self._big_cache = big
             self.big_label.configure(text=big[0], text_color=big[1])
+            self.preview_label.configure(text=big[0], text_color=big[1])
 
         if self._hist_seen != HISTORY_VER[0]:
             self._hist_seen = HISTORY_VER[0]
@@ -1396,6 +1460,14 @@ class HRControlApp(ctk.CTk):
         self._closing = True
         try:
             self.cfg["hud_x"], self.cfg["hud_y"] = self.hr_widget.winfo_x(), self.hr_widget.winfo_y()
+        except tk.TclError:
+            pass
+        try:                                    # 记住窗口大小和位置（最大化时不覆盖）
+            st = self.state()
+            if st == "normal":
+                self.cfg.update(win_w=self.winfo_width(), win_h=self.winfo_height(),
+                                win_x=self.winfo_x(), win_y=self.winfo_y())
+            self.cfg["win_max"] = (st == "zoomed")
         except tk.TclError:
             pass
         save_cfg(self.cfg)
