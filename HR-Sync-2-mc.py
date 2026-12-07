@@ -1,109 +1,167 @@
+# -*- coding: utf-8 -*-
+"""
+HeartRater -> Minecraft 计分板同步网关 v2
+- 配置外置：mc_sync_config.json（首次运行自动生成，改完重跑即可）
+- RCON 长连接：不再每条指令新建连接，断线自动重连
+- 数值去重：心率没变不发指令，降低服务器负担
+- HTTP 轮询（桌面版 /api/hr）+ MQTT 订阅（网页版 / 桌面云同步）双数据源
+"""
 import json
+import os
+import sys
 import time
+
 import requests
-import threading
 import paho.mqtt.client as mqtt
 from mcrcon import MCRcon
 
-# ================= 核心配置区 =================
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CONFIG_PATH = os.path.join(BASE_DIR, "mc_sync_config.json")
+EXAMPLE_PATH = os.path.join(BASE_DIR, "mc_sync_config.example.json")
 
-# 1. MC服务器 RCON 信息
-RCON_HOST = '127.0.0.1'
-RCON_PORT = 25575
-RCON_PASS = '123456'
-
-# 2. 玩家数据源列表 (关键！)
-# 格式：'玩家ID': {'type': '类型', 'source': '地址'}
-PLAYERS_CONFIG = {
-    # === 你的配置 (HTTP/IPv6 模式) ===
-    'xiao_qv_angel': {
-        'type': 'http', 
-        'source': 'http://[240e:398:f11:7ee9:1df0:e8a7:9003:46f8]:8088/api/hr' 
-        # 注意：这里要加上 /api/hr 后缀，因为你的软件接口在这个路径下
-    },
-
-    # === 朋友A (如果他也用网址) ===
-    # 'Friend_A': {'type': 'http', 'source': 'http://1.2.3.4:8088/api/hr'},
-
-    # === 朋友B (如果他用网页/MQTT) ===
-    # 'Friend_B': {'type': 'mqtt', 'topic': 'iqoo_watch_share/hr_data'},
+DEFAULT_CONFIG = {
+    "rcon": {"host": "127.0.0.1", "port": 25575, "password": "123456"},
+    "mqtt": {"broker": "broker.emqx.io", "port": 1883},
+    "poll_interval": 1,
+    "auto_setup_objective": True,
+    "players": {
+        "玩家ID示例": {"type": "http", "source": "http://[你的IPv6地址]:8088/api/hr"},
+        "网页版玩家示例": {"type": "mqtt", "topic": "iqoo_watch_share/hr_data"}
+    }
 }
 
-# 3. MQTT 公共配置 (如果有玩家用MQTT)
-MQTT_BROKER = 'broker.emqx.io'
-MQTT_PORT = 1883
-# ============================================
 
-def update_score(player, hr):
-    """ 发送 RCON 指令的核心函数 """
-    if not hr: return
+def load_config():
+    if not os.path.exists(CONFIG_PATH):
+        src = EXAMPLE_PATH if os.path.exists(EXAMPLE_PATH) else None
+        if src:
+            with open(src, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+        else:
+            cfg = DEFAULT_CONFIG
+        with open(CONFIG_PATH, "w", encoding="utf-8") as f:
+            json.dump(cfg, f, ensure_ascii=False, indent=2)
+        print(f"已生成配置文件 {CONFIG_PATH}\n请修改 RCON 密码与玩家列表后重新运行。")
+        sys.exit(0)
+    with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+class RconLink:
+    """持久 RCON 连接，失败自动重连；心率变化才发指令。"""
+
+    def __init__(self, cfg):
+        self.host = cfg["host"]
+        self.port = int(cfg["port"])
+        self.password = cfg["password"]
+        self.conn = None
+        self.last_sent = {}     # player -> (hr, ts)
+
+    def _ensure(self):
+        if self.conn is None:
+            self.conn = MCRcon(self.host, self.password, port=self.port)
+            self.conn.connect()
+            print(f"RCON 已连接 {self.host}:{self.port}")
+
+    def command(self, cmd):
+        self._ensure()
+        return self.conn.command(cmd)
+
+    def setup(self):
+        try:
+            self.command('scoreboard objectives add heart_rate dummy "心率"')
+        except Exception as e:
+            print(f"RCON 连接失败: {e}")
+            self._drop()
+
+    def update(self, player, hr):
+        if not hr or hr <= 0:
+            return
+        prev = self.last_sent.get(player)
+        now = time.time()
+        # 数值未变且 60 秒内发过 -> 跳过（60 秒重发一次防服务器重启丢分）
+        if prev and prev[0] == hr and now - prev[1] < 60:
+            return
+        try:
+            self.command(f"scoreboard players set {player} heart_rate {hr}")
+            self.last_sent[player] = (hr, now)
+        except Exception as e:
+            print(f"RCON 错误({player}): {e}")
+            self._drop()
+
+    def _drop(self):
+        if self.conn:
+            try:
+                self.conn.disconnect()
+            except Exception:
+                pass
+            self.conn = None
+
+    def close(self):
+        self._drop()
+
+
+def main():
+    cfg = load_config()
+    players = cfg.get("players", {})
+    interval = max(0.5, float(cfg.get("poll_interval", 1)))
+    rcon = RconLink(cfg["rcon"])
+    if cfg.get("auto_setup_objective", True):
+        rcon.setup()
+
+    session = requests.Session()
+    http_players = {p: c for p, c in players.items() if c.get("type") == "http"}
+    mqtt_players = {c["topic"]: p for p, c in players.items()
+                    if c.get("type") == "mqtt" and c.get("topic")}
+
+    mqtt_client = None
+    if mqtt_players:
+        def on_connect(client, userdata, flags, reason_code, properties=None):
+            for t in mqtt_players:
+                client.subscribe(t)
+                print(f"已订阅 MQTT 频道: {t}")
+
+        def on_message(client, userdata, msg):
+            try:
+                hr = json.loads(msg.payload.decode()).get("hr")
+                player = mqtt_players.get(msg.topic)
+                if player:
+                    rcon.update(player, hr)
+            except Exception:
+                pass
+
+        mqtt_client = mqtt.Client(callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
+                                  client_id="heartrater-mc-gateway")
+        mqtt_client.reconnect_delay_set(1, 15)
+        mqtt_client.on_connect = on_connect
+        mqtt_client.on_message = on_message
+        try:
+            mqtt_client.connect_async(cfg["mqtt"]["broker"], int(cfg["mqtt"]["port"]), 60)
+            mqtt_client.loop_start()
+        except Exception as e:
+            print(f"MQTT 启动失败: {e}")
+    else:
+        print("当前配置无 MQTT 玩家，跳过 MQTT")
+
+    print("服务器心率同步网关已启动 (Ctrl+C 退出)")
     try:
-        with MCRcon(RCON_HOST, RCON_PASS, port=RCON_PORT) as mcr:
-            mcr.command(f'scoreboard players set {player} heart_rate {hr}')
-            # print(f"同步 -> {player}: {hr}") # 调试时可取消注释
-    except Exception as e:
-        print(f"RCON 错误 ({player}): {e}")
-
-# --- 模块1: HTTP 轮询 (用于你的 IPv6) ---
-def http_poller_loop():
-    print("🌐 HTTP 轮询线程已启动...")
-    while True:
-        for player, config in PLAYERS_CONFIG.items():
-            if config['type'] == 'http':
+        while True:
+            for player, c in http_players.items():
                 try:
-                    # 设置超时，防止卡顿
-                    resp = requests.get(config['source'], timeout=2)
+                    resp = session.get(c["source"], timeout=2)
                     if resp.status_code == 200:
-                        data = resp.json()
-                        hr = data.get('hr')
-                        if hr and hr > 0:
-                            update_score(player, hr)
-                except Exception as e:
-                    # 网络波动很正常，不刷屏报错
-                    pass 
-        time.sleep(1) # 每秒轮询一次
-
-# --- 模块2: MQTT 监听 (用于网页版玩家) ---
-def on_mqtt_message(client, userdata, msg):
-    try:
-        payload = json.loads(msg.payload.decode())
-        hr = payload.get('hr')
-        topic = msg.topic
-        
-        # 查找是谁的 Topic
-        for player, config in PLAYERS_CONFIG.items():
-            if config['type'] == 'mqtt' and config.get('topic') == topic:
-                update_score(player, hr)
-    except:
-        pass
-
-def start_mqtt():
-    # 扫描配置里有没有人用 MQTT
-    topics = [cfg['topic'] for cfg in PLAYERS_CONFIG.values() if cfg['type'] == 'mqtt']
-    if not topics:
-        print("ℹ️ 当前配置无 MQTT 玩家，跳过 MQTT 连接")
-        return
-
-    client = mqtt.Client()
-    client.on_message = on_mqtt_message
-    try:
-        client.connect(MQTT_BROKER, MQTT_PORT, 60)
-        for t in topics:
-            client.subscribe(t)
-            print(f"📡 已订阅 MQTT 频道: {t}")
-        client.loop_start() # 在后台线程运行
-    except Exception as e:
-        print(f"MQTT 连接失败: {e}")
-
-# --- 主程序 ---
-if __name__ == "__main__":
-    print("🚀 服务器心率同步网关已启动")
-    
-    # 1. 启动 MQTT (后台)
-    start_mqtt()
-    
-    # 2. 启动 HTTP 轮询 (主线程阻断运行)
-    try:
-        http_poller_loop()
+                        rcon.update(player, resp.json().get("hr"))
+                except requests.RequestException:
+                    pass    # 网络波动正常，不刷屏
+            time.sleep(interval)
     except KeyboardInterrupt:
         print("停止运行")
+    finally:
+        if mqtt_client:
+            mqtt_client.loop_stop()
+            mqtt_client.disconnect()
+        rcon.close()
+
+
+if __name__ == "__main__":
+    main()

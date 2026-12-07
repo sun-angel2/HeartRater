@@ -1,16 +1,21 @@
 # -*- mode: python ; coding: utf-8 -*-
+import importlib.util
 from PyInstaller.utils.hooks import collect_all
 
 datas = []
 binaries = []
-hiddenimports = ['winrt.windows.foundation.collections']
-tmp_ret = collect_all('customtkinter')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
-tmp_ret = collect_all('bleak')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
-tmp_ret = collect_all('winsdk')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+hiddenimports = []
 
+for pkg in ('customtkinter', 'bleak'):
+    d, b, h = collect_all(pkg)
+    datas += d; binaries += b; hiddenimports += h
+
+# 旧版 bleak 走 winsdk，新版走 winrt-* 包；按当前环境自适应
+if importlib.util.find_spec('winsdk'):
+    d, b, h = collect_all('winsdk')
+    datas += d; binaries += b; hiddenimports += h
+if importlib.util.find_spec('winrt'):
+    hiddenimports += ['winrt.windows.foundation.collections']
 
 a = Analysis(
     ['hr.py'],
@@ -33,7 +38,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='HeartRateMonitor_v4.1',
+    name='HeartRateMonitor_v4.2',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

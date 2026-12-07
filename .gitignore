@@ -1,3 +1,8 @@
 build/
 dist/
 hr.spec
+__pycache__/
+.gemini/
+hr_config.json
+mc_sync_config.json
+*.tmp

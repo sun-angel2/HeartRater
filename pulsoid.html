@@ -6,35 +6,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pulsoid 实时心率</title>
     <style>
-        body {
-            margin: 0;
-            padding: 0;
-            /* 背景颜色：黑色 */
-            background-color: #000000;
-            /* 布局设置：让心率显示在正中间 */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        iframe {
-            /* 占满整个屏幕，Pulsoid 会自动居中显示心率 */
-            width: 100vw;
-            height: 100vh;
-            border: none;
-            /* 去掉丑陋的边框 */
-            background-color: transparent;
-        }
+        body { margin:0; background:#000; display:flex; justify-content:center; align-items:center;
+               height:100vh; overflow:hidden; }
+        iframe { width:100vw; height:100vh; border:none; background:transparent; }
     </style>
 </head>
 
 <body>
-
-    <!-- ⬇️⬇️⬇️ 重要：请将下面的链接替换为你自己的 Pulsoid Widget URL ⬇️⬇️⬇️ -->
-    <iframe src="https://pulsoid.net/widget/view/04e6634d-05d0-4cb9-927a-72a9c150aba4"></iframe>
-
+    <!-- 默认使用内置 Widget；也可用 ?id=你的WidgetID 或 ?url=完整Widget链接 覆盖 -->
+    <iframe id="w" src="https://pulsoid.net/widget/view/04e6634d-05d0-4cb9-927a-72a9c150aba4"></iframe>
+    <script>
+        const q = new URLSearchParams(location.search);
+        const id = q.get('id'), url = q.get('url');
+        if (url && /^https:\/\/pulsoid\.net\//.test(url)) {
+            document.getElementById('w').src = url;
+        } else if (id && /^[0-9a-f-]{36}$/i.test(id)) {
+            document.getElementById('w').src = 'https://pulsoid.net/widget/view/' + id;
+        }
+    </script>
 </body>
 
 </html>

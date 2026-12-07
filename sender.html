@@ -4,63 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>心率上传端</title>
+    <title>HeartRater 心率上传端</title>
     <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <style>
-        body {
-            background-color: #f0f0f0;
-            font-family: sans-serif;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .card {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            margin-top: 50px;
-        }
-
-        h2 {
-            margin: 0 0 20px 0;
-            color: #333;
-        }
-
-        button {
-            background: #007AFF;
-            color: white;
-            border: none;
-            padding: 15px 40px;
-            font-size: 18px;
-            border-radius: 50px;
-            cursor: pointer;
-            width: 100%;
-        }
-
-        button:disabled {
-            background: #ccc;
-        }
-
-        .status {
-            margin-top: 20px;
-            color: #666;
-            font-size: 14px;
-            min-height: 20px;
-        }
-
-        .value {
-            font-size: 40px;
-            font-weight: bold;
-            color: #007AFF;
-            margin: 20px 0;
-        }
-
-        .tips {
-            color: #999;
-            font-size: 12px;
-            margin-top: 30px;
-        }
+        body { background:#f0f0f0; font-family:sans-serif; padding:20px; text-align:center; margin:0; }
+        .card { background:#fff; padding:28px; border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,.1);
+                margin:40px auto 0; max-width:420px; }
+        h2 { margin:0 0 16px; color:#333; }
+        button { background:#007AFF; color:#fff; border:none; padding:14px 20px; font-size:17px;
+                 border-radius:50px; cursor:pointer; width:100%; margin-top:10px; }
+        button:disabled { background:#ccc; }
+        button.green { background:#2ECC71; }
+        button.red { background:#E74C3C; }
+        button.plain { background:#eee; color:#333; font-size:14px; padding:10px; }
+        .status { margin-top:16px; color:#666; font-size:14px; min-height:20px; }
+        .value { font-size:44px; font-weight:bold; color:#007AFF; margin:14px 0; }
+        .tips { color:#999; font-size:12px; margin-top:24px; line-height:1.8; }
+        .row { display:flex; gap:8px; margin-top:14px; }
+        input[type=text] { flex:1; padding:10px; border:1px solid #ddd; border-radius:10px; font-size:13px; }
+        label.chk { font-size:13px; color:#666; display:block; margin-top:12px; }
+        .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#ccc; margin-right:5px; }
+        .dot.on { background:#2ECC71; }
     </style>
 </head>
 
@@ -68,65 +32,146 @@
     <div class="card">
         <h2>⌚ 心率采集器</h2>
         <div class="value" id="bpm">--</div>
-        <button id="btn" onclick="connectWatch()">连接 iQOO Watch</button>
-        <div class="status" id="log">准备就绪</div>
+        <button id="btn" onclick="toggle()">连接心率设备</button>
+        <div class="status"><span class="dot" id="mqdot"></span><span id="log">准备就绪</span></div>
+        <label class="chk"><input type="checkbox" id="alldev"> 搜索所有蓝牙设备（找不到手表时勾选）</label>
+        <div class="row">
+            <input type="text" id="topic" placeholder="MQTT 频道">
+            <button class="plain" style="width:auto" onclick="applyTopic()">应用</button>
+        </div>
+        <div class="row">
+            <button class="plain" onclick="privateTopic()">生成私有频道</button>
+            <button class="plain" onclick="copyViewer()">复制观看链接</button>
+        </div>
     </div>
-    <div class="tips">⚠️ 请保持手机屏幕常亮<br>⚠️ 必须使用 Chrome 浏览器</div>
+    <div class="tips">
+        断线会自动重连，无需刷新页面 · 已自动保持屏幕常亮<br>
+        需 Chrome / Edge 浏览器，开启蓝牙与定位权限<br>
+        默认频道是公开的，建议生成私有频道后把观看链接发给朋友
+    </div>
 
     <script>
-        // --- 核心配置 ---
         const BROKER = 'wss://broker.emqx.io:8084/mqtt';
-        // 为了确保唯一性，建议修改 topic，例如加上你的名字拼音
-        const TOPIC = 'iqoo_watch_share/hr_data';
+        const VIEWER = 'https://sun-angel2.github.io/HeartRater/index.html';
+        const DEFAULT_TOPIC = 'iqoo_watch_share/hr_data';
 
-        let client = mqtt.connect(BROKER);
-        let logElem = document.getElementById('log');
+        const logElem = document.getElementById('log');
+        const btn = document.getElementById('btn');
+        const bpmEl = document.getElementById('bpm');
+        const topicInput = document.getElementById('topic');
+        const mqdot = document.getElementById('mqdot');
 
-        client.on('connect', () => logElem.innerText = "服务器已连接，请连接手表...");
+        let topic = new URLSearchParams(location.search).get('topic')
+            || localStorage.getItem('hr_topic') || DEFAULT_TOPIC;
+        topicInput.value = topic;
+
+        let client = mqtt.connect(BROKER, { reconnectPeriod: 2000 });
+        client.on('connect', () => { mqdot.classList.add('on'); setLog('云端已连接'); });
+        client.on('close', () => mqdot.classList.remove('on'));
+        client.on('error', () => mqdot.classList.remove('on'));
+
+        let device = null, running = false, wantRun = false, retry = 0, wakeLock = null;
+
+        function setLog(t) { logElem.innerText = t; }
+        function publish(hr) {
+            if (client.connected) client.publish(topic, JSON.stringify({ hr: hr, ts: Date.now() / 1000 }));
+        }
+
+        function applyTopic() {
+            topic = topicInput.value.trim() || DEFAULT_TOPIC;
+            topicInput.value = topic;
+            localStorage.setItem('hr_topic', topic);
+            setLog('频道已切换: ' + topic);
+        }
+        function privateTopic() {
+            topicInput.value = 'heartrater/' + Math.random().toString(36).slice(2, 10);
+            applyTopic();
+        }
+        function copyViewer() {
+            const url = VIEWER + '?topic=' + encodeURIComponent(topic);
+            navigator.clipboard.writeText(url).then(() => setLog('观看链接已复制'))
+                .catch(() => prompt('复制此链接给朋友：', url));
+        }
+
+        async function keepAwake() {
+            try {
+                if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+            } catch (e) { }
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && wantRun) keepAwake();
+        });
+
+        async function toggle() {
+            if (wantRun) {           // 手动停止
+                wantRun = false; running = false;
+                publish(0);
+                if (device && device.gatt.connected) device.gatt.disconnect();
+                if (wakeLock) { wakeLock.release(); wakeLock = null; }
+                btn.innerText = '连接心率设备'; btn.className = '';
+                bpmEl.innerText = '--';
+                setLog('已停止');
+                return;
+            }
+            wantRun = true; retry = 0;
+            btn.innerText = '停止'; btn.className = 'red';
+            keepAwake();
+            await connectWatch();
+        }
 
         async function connectWatch() {
+            if (!wantRun) return;
             try {
-                logElem.innerText = "正在搜索蓝牙...";
-                const device = await navigator.bluetooth.requestDevice({
-                    filters: [{ namePrefix: 'iQOO' }, { namePrefix: 'Watch' }],
-                    optionalServices: ['heart_rate']
-                });
-
-                logElem.innerText = "正在连接蓝牙...";
+                if (!device) {
+                    setLog('正在搜索蓝牙...');
+                    const all = document.getElementById('alldev').checked;
+                    device = await navigator.bluetooth.requestDevice(all
+                        ? { acceptAllDevices: true, optionalServices: ['heart_rate'] }
+                        : { filters: [{ services: ['heart_rate'] }, { namePrefix: 'iQOO' }, { namePrefix: 'Watch' }],
+                            optionalServices: ['heart_rate'] });
+                    device.addEventListener('gattserverdisconnected', onDisconnected);
+                }
+                setLog('正在连接蓝牙...');
                 const server = await device.gatt.connect();
                 const service = await server.getPrimaryService('heart_rate');
                 const char = await service.getCharacteristic('heart_rate_measurement');
-
                 await char.startNotifications();
-                logElem.innerText = "正在上传数据...";
-                document.getElementById('btn').innerText = "正在运行中";
-                document.getElementById('btn').disabled = true;
-                document.getElementById('btn').style.background = "#2ECC71";
-
-                char.addEventListener('characteristicvaluechanged', (e) => {
-                    const val = e.target.value;
-                    const flags = val.getUint8(0);
-                    // 解析心率
-                    const hr = (flags & 0x01) ? val.getUint16(1, true) : val.getUint8(1);
-
-                    // 更新界面
-                    document.getElementById('bpm').innerText = hr;
-
-                    // 上传数据
-                    if (client.connected) {
-                        client.publish(TOPIC, JSON.stringify({ hr: hr }));
-                    }
-                });
-
-                device.addEventListener('gattserverdisconnected', () => {
-                    alert("手表断开，请刷新页面重连");
-                    location.reload();
-                });
-
+                char.addEventListener('characteristicvaluechanged', onHR);
+                running = true; retry = 0;
+                setLog('正在上传数据...');
             } catch (err) {
-                alert("连接失败: " + err);
-                logElem.innerText = "连接取消或失败";
+                if (!wantRun) return;
+                if (err && err.name === 'NotFoundError') {   // 用户取消了选择框
+                    wantRun = false;
+                    btn.innerText = '连接心率设备'; btn.className = '';
+                    setLog('已取消');
+                    return;
+                }
+                scheduleRetry('连接失败: ' + err.message);
             }
+        }
+
+        function onHR(e) {
+            const val = e.target.value;
+            const flags = val.getUint8(0);
+            const hr = (flags & 0x01) ? val.getUint16(1, true) : val.getUint8(1);
+            bpmEl.innerText = hr;
+            publish(hr);
+        }
+
+        function onDisconnected() {
+            running = false;
+            publish(0);
+            bpmEl.innerText = '--';
+            if (wantRun) scheduleRetry('手表断开');
+        }
+
+        function scheduleRetry(reason) {
+            if (!wantRun) return;
+            retry++;
+            const delay = Math.min(2000 * Math.pow(2, retry - 1), 15000);
+            setLog(reason + '，' + (delay / 1000) + '秒后自动重连(第' + retry + '次)');
+            setTimeout(connectWatch, delay);
         }
     </script>
 </body>

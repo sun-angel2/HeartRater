@@ -1,0 +1,23 @@
+{
+  "rcon": {
+    "host": "127.0.0.1",
+    "port": 25575,
+    "password": "改成你的RCON密码"
+  },
+  "mqtt": {
+    "broker": "broker.emqx.io",
+    "port": 1883
+  },
+  "poll_interval": 1,
+  "auto_setup_objective": true,
+  "players": {
+    "你的游戏ID": {
+      "type": "http",
+      "source": "http://[你的IPv6地址]:8088/api/hr"
+    },
+    "朋友的游戏ID": {
+      "type": "mqtt",
+      "topic": "iqoo_watch_share/hr_data"
+    }
+  }
+}
