@@ -1,6 +1,6 @@
 # 上級ガイド
 
-[中文](advanced.md) · [English](advanced.en.md) · **日本語**
+[简体中文](advanced.md) · [English](advanced.en.md) · **日本語**
 
 設定を書き換えたい、自分でビルドしたい、サーバーと連携したいという方向けのドキュメントです。基本的な使い方は [README](../README.ja.md) を参照してください。
 

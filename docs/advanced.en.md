@@ -1,6 +1,6 @@
 # Advanced guide
 
-[中文](advanced.md) · **English** · [日本語](advanced.ja.md)
+[简体中文](advanced.md) · **English** · [日本語](advanced.ja.md)
 
 For users who want to edit the configuration, build the app themselves or hook it up to a server. For everyday usage see the [README](../README.en.md).
 

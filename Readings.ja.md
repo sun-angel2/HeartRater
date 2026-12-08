@@ -1,6 +1,6 @@
 # コードガイド — v4.3
 
-[中文](Readings.md) · [English](Readings.en.md) · **日本語**
+[简体中文](Readings.md) · [English](Readings.en.md) · **日本語**
 
 ## 1. プロジェクト概要
 

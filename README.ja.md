@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">中文</a> ·
+  <a href="README.md">简体中文</a> ·
   <a href="README.en.md">English</a> ·
   <b>日本語</b>
 </p>

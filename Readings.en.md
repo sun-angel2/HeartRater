@@ -1,6 +1,6 @@
 # Code walkthrough — v4.3
 
-[中文](Readings.md) · **English** · [日本語](Readings.ja.md)
+[简体中文](Readings.md) · **English** · [日本語](Readings.ja.md)
 
 ## 1. Overview
 
