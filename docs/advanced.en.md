@@ -106,7 +106,7 @@ index.html                web viewer (MQTT subscription)
 sender.html               web sender (Web Bluetooth + MQTT publish)
 pulsoid.html              Pulsoid widget embed page (?id= / ?url= overrides)
 assets/                   icons (app.ico multi-size, icon.png 512 px)
-docs/                     advanced guides and screenshots
+docs/                     advanced guides, screenshots and the demo GIF
 HeartRateMonitor_v4.3.spec / v4.3编译.bat   build configuration
 mc_sync_config.example.json  MC gateway config template
 requirements.txt          Python dependencies

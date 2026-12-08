@@ -106,7 +106,7 @@ index.html                网页观看端（MQTT 订阅）
 sender.html               网页发送端（Web Bluetooth + MQTT 发布）
 pulsoid.html              Pulsoid Widget 嵌入页（?id= / ?url= 可覆盖）
 assets/                   图标（app.ico 多尺寸，icon.png 512px）
-docs/                     进阶文档与界面截图
+docs/                     进阶文档、界面截图与演示 GIF
 HeartRateMonitor_v4.3.spec / v4.3编译.bat   打包配置
 mc_sync_config.example.json  MC 网关配置模板
 requirements.txt          Python 依赖

@@ -106,7 +106,7 @@ index.html                ウェブ視聴ページ（MQTT 購読）
 sender.html               ウェブ送信ページ（Web Bluetooth + MQTT 配信）
 pulsoid.html              Pulsoid Widget 埋め込みページ（?id= / ?url= で上書き）
 assets/                   アイコン（app.ico マルチサイズ、icon.png 512 px）
-docs/                     上級ガイドと画面キャプチャ
+docs/                     上級ガイド、画面キャプチャ、デモ GIF
 HeartRateMonitor_v4.3.spec / v4.3编译.bat   ビルド設定
 mc_sync_config.example.json  MC ゲートウェイの設定テンプレート
 requirements.txt          Python の依存関係

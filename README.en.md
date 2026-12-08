@@ -28,11 +28,13 @@
 
 ---
 
-![HeartRater main window](docs/screenshot.png)
+![Interface demo: the floating readout, remote sharing and about pages](docs/demo.gif)
 
 **The problem:** when you are gaming, coding or streaming and want to know how fast your heart is beating, you have to glance at your watch or drop out of fullscreen to reach for your phone.
 
-HeartRater reads the heart rate from a watch or chest strap over Bluetooth and keeps it on screen, so a single glance tells you everything.
+HeartRater reads the heart rate from a watch or chest strap over Bluetooth and keeps it in the corner of the screen, so a single glance tells you everything.
+
+**Who it is for:** anyone with a smartwatch or chest strap who spends the day at a computer — players who want to watch their heart rate mid-match, developers who want a reminder to stop sitting still, streamers who want viewers to see how nervous they are. No extra hardware, no phone propped next to the monitor.
 
 - **Always-on floating readout** — just the number and a 24-second trend line in a corner, colour-coded by heart-rate zone.
 - **Share with one link** — send the web link to a friend or your viewers; they open it in a browser and see your live heart rate, with nothing to install.
@@ -43,6 +45,7 @@ HeartRater reads the heart rate from a watch or chest strap over Bluetooth and k
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Quick start](#quick-start)
 - [Floating readout controls](#floating-readout-controls)
 - [Remote sharing](#remote-sharing)
@@ -52,15 +55,40 @@ HeartRater reads the heart rate from a watch or chest strap over Bluetooth and k
 - [FAQ](#faq)
 - [What's new in v4.3](#whats-new-in-v43)
 
+## Screenshots
+
+| Floating readout | Remote sharing | About |
+| :--: | :--: | :--: |
+| <img src="docs/screenshot.png" width="250"> | <img src="docs/screenshot-share.png" width="250"> | <img src="docs/screenshot-about.png" width="250"> |
+
+The window itself only handles connecting and settings; the readout you actually look at floats on the desktop separately and stays there even with the window closed.
+
 ## Quick start
 
-**What you need:** a Windows 10/11 PC with Bluetooth, and a device that supports the standard Heart Rate Service (iQOO Watch GT, Xiaomi Smart Band, chest straps and most sports watches all work).
+**What you need**
+
+| Item | Requirement |
+| :-- | :-- |
+| PC | Windows 10 / 11 with Bluetooth (desktops need a USB Bluetooth adapter) |
+| Watch or chest strap | Supports the standard Heart Rate Service: iQOO Watch GT, Xiaomi Smart Band, Huawei Band, Garmin, and most chest straps |
+| Phone (optional) | To open the web viewer; Android and iPhone both work |
+
+**Three steps**
 
 1. Download `HeartRateMonitor_v4.3.exe` from [Releases](https://github.com/sun-angel2/HeartRater/releases/latest), put it in any folder and double-click it. No installation and no Python required.
 2. Tap your watch so the screen stays on and shows the heart-rate screen.
 3. In the app, click **Scan devices**, pick your watch from the dropdown and click **Connect**.
 
-Once connected, a green number appears on screen: that is the floating readout. The next time you start the app it reconnects to the same watch automatically.
+Once connected, a green number appears in the corner of the screen: that is the floating readout. The next time you start the app it reconnects to the same watch automatically.
+
+**Can't connect? Check this first**
+
+| Symptom | Likely cause |
+| :-- | :-- |
+| The watch is not in the list | The watch screen is off or not on the heart-rate screen; or the watch is still paired to your phone — disconnect it there first |
+| It says "Connected" but no number appears | The watch is not measuring; open the heart-rate screen on the watch |
+| The number shows up then disappears | The watch left Bluetooth range, or it stopped the heart-rate measurement itself |
+| A phone cannot open the shared link | The firewall blocks port 8088, or proxy software is running on the PC |
 
 > The first time you enable the web service, Windows Firewall will ask for permission. Tick both **Private networks** and **Public networks**.
 
@@ -87,8 +115,6 @@ If the app fails at startup, the details are written to <code>hr_error.log</code
 Position and size are remembered, so it comes back exactly where you left it.
 
 With click-through enabled, the readout no longer receives any mouse input. To move or close it, turn the option off in the app first.
-
-![Remote sharing settings](docs/screenshot-share.png)
 
 ## Remote sharing
 
