@@ -1,4 +1,6 @@
-# 进阶文档
+# 进阶文档 — v4.3
+
+**中文** · [English](advanced.en.md) · [日本語](advanced.ja.md)
 
 面向想改配置、自己编译或接服务器的用户。基础用法看 [README](../README.md)。
 

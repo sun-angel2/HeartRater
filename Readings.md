@@ -1,4 +1,6 @@
-# 代码导读 (Readings) — v4.3
+# 代码导读 — v4.3
+
+**中文** · [English](Readings.en.md) · [日本語](Readings.ja.md)
 
 ## 1. 项目概览
 
