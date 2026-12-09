@@ -7,7 +7,7 @@
 <p align="center">把手表的心率，放到屏幕的角落里。</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v4.3-FF4D6D">
+  <img src="https://img.shields.io/badge/Version-v4.4-FF4D6D">
   <img src="https://img.shields.io/badge/Windows%2010%2F11-支持-2ECC71">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB">
   <img src="https://img.shields.io/badge/License-MIT-F1C40F">
@@ -53,7 +53,7 @@ HeartRater 用蓝牙读出手表或心率带的实时心率，一直摆在屏幕
 - [Minecraft 计分板](#minecraft-计分板)
 - [心率颜色](#心率颜色)
 - [常见问题](#常见问题)
-- [v4.3 更新了什么](#v43-更新了什么)
+- [v4.4 更新了什么](#v44-更新了什么)
 
 ## 界面预览
 
@@ -75,7 +75,7 @@ HeartRater 用蓝牙读出手表或心率带的实时心率，一直摆在屏幕
 
 **三步跑起来**
 
-1. 到 [Releases](https://github.com/sun-angel2/HeartRater/releases/latest) 下载 `HeartRateMonitor_v4.3.exe`，放到任意文件夹，双击运行。不需要安装，也不需要 Python。
+1. 到 [Releases](https://github.com/sun-angel2/HeartRater/releases/latest) 下载 `HeartRateMonitor_v4.4.exe`，放到任意文件夹，双击运行。不需要安装，也不需要 Python。
 2. 点一下手表，让屏幕亮着并停在心率测量页面。
 3. 在软件里点 **扫描设备**，在下拉框里选中手表，点 **连接设备**。
 
@@ -195,20 +195,13 @@ HeartRater 同一时间只能打开一个。如果双击后没有出现窗口，
 
 请到 [Issues](https://github.com/sun-angel2/HeartRater/issues) 提交。如果是软件报错，请附上 `hr_error.log` 文件。
 
-## v4.3 更新了什么
+## v4.4 更新了什么
 
-- **修复了界面卡死的问题。** 之前的版本在开启 Web 服务后，如果有程序访问心率接口，整个窗口会失去响应。
-- **全新的界面。** 深色卡片式布局，心率、连接状态、设备选择各自分区，设置项按用途分成三个标签页。
-- **新的图标。** 软件图标、窗口左上角图标和任务栏图标统一为同一个。
-- **新增心率趋势折线图**，显示最近 24 秒的变化。
-- **悬浮窗支持鼠标穿透**，游戏时不会挡住鼠标操作。
-- **悬浮窗数字重新绘制**，边缘更清晰，放大后没有彩色毛边。
-- **新增崩溃日志。** 软件遇到错误时会把详情写入 `hr_error.log`。
-- **只允许同时运行一个软件**，避免两个窗口互相抢占同一只手表。
-- **断线时会显示原因和重试倒计时**，蓝牙错误会改成可以直接照做的提示。
-- **窗口可以自由缩放**，并记住上次的大小和位置。三个标签页的高度相同，切换时窗口不再忽大忽小。
-- **「悬浮窗」页新增预览**，调字号和颜色时可以直接看到效果。
-
+- **打开就能完整显示。** 在 150% 缩放的笔记本上，旧版窗口会被撑到屏幕两倍高，超出屏幕的部分点不到。现在启动时按屏幕可用区域自动计算尺寸，一打开就是合适的大小。
+- **宽高都能自由拖动。** 最小尺寸按屏幕一起算，不会超出屏幕，也不会被锁死到缩不小。
+- **界面更紧凑。** 字号、卡片留白、按钮和标签页高度整体收紧，一屏能看到更多内容。
+- **切换标签页不再忽大忽小。** 「悬浮窗」「远程分享」「关于」三页等高，来回点也不会让窗口突然放大缩小。
+- 上一版 v4.3：全新深色界面、新图标、修复界面卡死、心率折线图、悬浮窗鼠标穿透。
 ## 开发
 
 ```bash
@@ -220,7 +213,7 @@ python hr.py
 
 ```bash
 pip install pyinstaller
-pyinstaller HeartRateMonitor_v4.3.spec
+pyinstaller HeartRateMonitor_v4.4.spec
 ```
 
 配置文件、HTTP 接口、私有频道、MC 网关和 BLE 协议说明见 [docs/advanced.md](docs/advanced.md)。

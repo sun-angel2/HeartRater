@@ -7,7 +7,7 @@
 <p align="center">Your heart rate, in the corner of your screen.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v4.3-FF4D6D">
+  <img src="https://img.shields.io/badge/Version-v4.4-FF4D6D">
   <img src="https://img.shields.io/badge/Windows%2010%2F11-supported-2ECC71">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB">
   <img src="https://img.shields.io/badge/License-MIT-F1C40F">
@@ -53,7 +53,7 @@ HeartRater reads the heart rate from a watch or chest strap over Bluetooth and k
 - [Minecraft scoreboard](#minecraft-scoreboard)
 - [Heart-rate colours](#heart-rate-colours)
 - [FAQ](#faq)
-- [What's new in v4.3](#whats-new-in-v43)
+- [What's new in v4.4](#whats-new-in-v44)
 
 ## Screenshots
 
@@ -75,7 +75,7 @@ The window itself only handles connecting and settings; the readout you actually
 
 **Three steps**
 
-1. Download `HeartRateMonitor_v4.3.exe` from [Releases](https://github.com/sun-angel2/HeartRater/releases/latest), put it in any folder and double-click it. No installation and no Python required.
+1. Download `HeartRateMonitor_v4.4.exe` from [Releases](https://github.com/sun-angel2/HeartRater/releases/latest), put it in any folder and double-click it. No installation and no Python required.
 2. Tap your watch so the screen stays on and shows the heart-rate screen.
 3. In the app, click **Scan devices**, pick your watch from the dropdown and click **Connect**.
 
@@ -195,20 +195,13 @@ Add a browser source in OBS and use the viewer link as its URL. The viewer page 
 
 Please open an [issue](https://github.com/sun-angel2/HeartRater/issues). If the app crashed, attach `hr_error.log`.
 
-## What's new in v4.3
+## What's new in v4.4
 
-- **Fixed a UI freeze.** In earlier versions, once the web service was on, any program calling the heart-rate endpoint would lock up the whole window.
-- **A brand-new interface.** Dark card layout, with heart rate, connection state and device selection each in their own area, and settings grouped into three tabs.
-- **A new icon.** The app icon, the title-bar icon and the taskbar icon are now the same.
-- **A heart-rate trend line** showing the last 24 seconds.
-- **Click-through support** for the floating readout, so it never blocks the mouse in games.
-- **Redrawn floating numbers**, with cleaner edges and no colour fringing when scaled up.
-- **A crash log.** Errors are written to `hr_error.log` with full details.
-- **Single instance only**, so two windows can no longer fight over the same watch.
-- **Disconnects now show the reason and a retry countdown**, and Bluetooth errors are rewritten as instructions you can actually follow.
-- **The window can be resized freely** and remembers its size and position. All three tabs share the same height, so switching tabs no longer changes the window size.
-- **A preview on the "Floating readout" tab**, so you can see the effect while adjusting size and colour.
-
+- **The window now fits when it opens.** On a 150%-scaled laptop the old build stretched to twice the screen height, so part of the UI was unreachable. The size is now computed from the usable screen area at startup.
+- **Resize freely in both directions.** The minimum size is derived from the screen too, so it never exceeds the display and is no longer locked.
+- **A more compact layout.** Font sizes, card padding, buttons and tab height were all tightened, so more fits on one screen.
+- **No more jumping between tabs.** "Overlay", "Remote share" and "About" share the same height, so switching never resizes the window.
+- Previous release v4.3: new dark UI, new icon, hang fix, heart-rate sparkline, click-through overlay.
 ## Development
 
 ```bash
@@ -220,7 +213,7 @@ Build the exe yourself:
 
 ```bash
 pip install pyinstaller
-pyinstaller HeartRateMonitor_v4.3.spec
+pyinstaller HeartRateMonitor_v4.4.spec
 ```
 
 Configuration file, HTTP API, private channels, the Minecraft gateway and the BLE protocol are documented in [docs/advanced.en.md](docs/advanced.en.md).

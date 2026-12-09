@@ -91,11 +91,11 @@ Generated on the first run of `HR-Sync-2-mc.py` (see `mc_sync_config.example.jso
 
 ```bash
 pip install -r requirements.txt pyinstaller
-pyinstaller HeartRateMonitor_v4.3.spec
-# output: dist/HeartRateMonitor_v4.3.exe
+pyinstaller HeartRateMonitor_v4.4.spec
+# output: dist/HeartRateMonitor_v4.4.exe
 ```
 
-Or just double-click `v4.3编译.bat`. BLE depends on bleak's WinRT backend, which the build hook collects automatically. The icon comes from `assets/app.ico` and is used both as the exe file icon and as the window icon; the `assets/` folder is bundled into the exe.
+Or just double-click `v4.4编译.bat`. BLE depends on bleak's WinRT backend, which the build hook collects automatically. The icon comes from `assets/app.ico` and is used both as the exe file icon and as the window icon; the `assets/` folder is bundled into the exe.
 
 ## Repository layout
 
@@ -107,7 +107,7 @@ sender.html               web sender (Web Bluetooth + MQTT publish)
 pulsoid.html              Pulsoid widget embed page (?id= / ?url= overrides)
 assets/                   icons (app.ico multi-size, icon.png 512 px)
 docs/                     advanced guides, screenshots and the demo GIF
-HeartRateMonitor_v4.3.spec / v4.3编译.bat   build configuration
+HeartRateMonitor_v4.4.spec / v4.4编译.bat   build configuration
 mc_sync_config.example.json  MC gateway config template
 requirements.txt          Python dependencies
 Readings.md               code walkthrough

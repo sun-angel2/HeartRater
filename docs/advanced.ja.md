@@ -91,11 +91,11 @@ exe と同じフォルダに置かれ、エラーが起きたときだけ書き�
 
 ```bash
 pip install -r requirements.txt pyinstaller
-pyinstaller HeartRateMonitor_v4.3.spec
-# 生成物: dist/HeartRateMonitor_v4.3.exe
+pyinstaller HeartRateMonitor_v4.4.spec
+# 生成物: dist/HeartRateMonitor_v4.4.exe
 ```
 
-`v4.3编译.bat` をダブルクリックしても同じです。BLE は bleak の WinRT バックエンドに依存し、ビルドフックが自動で収集します。アイコンは `assets/app.ico` を使い、exe のファイルアイコンとウィンドウアイコンの両方に適用されます。`assets/` フォルダも exe に同梱されます。
+`v4.4编译.bat` をダブルクリックしても同じです。BLE は bleak の WinRT バックエンドに依存し、ビルドフックが自動で収集します。アイコンは `assets/app.ico` を使い、exe のファイルアイコンとウィンドウアイコンの両方に適用されます。`assets/` フォルダも exe に同梱されます。
 
 ## ディレクトリ構成
 
@@ -107,7 +107,7 @@ sender.html               ウェブ送信ページ（Web Bluetooth + MQTT 配信
 pulsoid.html              Pulsoid Widget 埋め込みページ（?id= / ?url= で上書き）
 assets/                   アイコン（app.ico マルチサイズ、icon.png 512 px）
 docs/                     上級ガイド、画面キャプチャ、デモ GIF
-HeartRateMonitor_v4.3.spec / v4.3编译.bat   ビルド設定
+HeartRateMonitor_v4.4.spec / v4.4编译.bat   ビルド設定
 mc_sync_config.example.json  MC ゲートウェイの設定テンプレート
 requirements.txt          Python の依存関係
 Readings.md               コードガイド

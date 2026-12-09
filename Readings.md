@@ -1,4 +1,4 @@
-# 代码导读 — v4.3
+# 代码导读 — v4.4
 
 **简体中文** · [English](Readings.en.md) · [日本語](Readings.ja.md)
 
@@ -94,8 +94,8 @@ EVENT_Q = queue.Queue()         # 后台线程 -> 界面线程
 
 - `assets/app.ico`：16 到 256 像素的多尺寸图标，用于 exe 文件图标和窗口图标。
 - `assets/icon.png`：512 像素透明底图标，用于界面内展示和 README。
-- `HeartRateMonitor_v4.3.spec`：PyInstaller 配置，收集 customtkinter 和 bleak 的全部资源，并打包 `assets/` 目录。
-- `v4.3编译.bat`：一行命令完成打包。
+- `HeartRateMonitor_v4.4.spec`：PyInstaller 配置，收集 customtkinter 和 bleak 的全部资源，并打包 `assets/` 目录。
+- `v4.4编译.bat`：一行命令完成打包。
 
 ## 4. 架构图
 

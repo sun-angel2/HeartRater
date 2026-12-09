@@ -1,0 +1,1 @@
+pyinstaller HeartRateMonitor_v4.4.spec

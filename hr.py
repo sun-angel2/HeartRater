@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-HeartRater 心率助手 v4.3
+HeartRater 心率助手 v4.4
 - 桌面 HUD 悬浮窗：纯数字、拖动、滚轮缩放、右键隐藏、可鼠标穿透、位置记忆
 - BLE 心率设备：按心率服务过滤扫描、断线指数退避自动重连、启动自动连接上次设备
 - Web 服务：IPv4/IPv6 双栈，可真实启停
@@ -35,7 +35,7 @@ import paho.mqtt.client as mqtt
 
 # ---------------- 常量 ----------------
 APP_NAME = "HeartRater"
-APP_VERSION = "4.3"
+APP_VERSION = "4.4"
 REPO_URL = "https://github.com/sun-angel2/HeartRater"
 HR_SERVICE_UUID = "0000180d-0000-1000-8000-00805f9b34fb"
 HR_CHAR_UUID = "00002a37-0000-1000-8000-00805f9b34fb"
@@ -785,116 +785,138 @@ class HRControlApp(ctk.CTk):
         # 顶栏
         header = ctk.CTkFrame(self, fg_color="transparent")
         self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure(1, weight=1)              # 多出来的高度全部给状态卡
-        header.grid(row=0, column=0, sticky="ew", padx=16, pady=(14, 8))
+        self.grid_rowconfigure(1, weight=1)              # 多出或缺少的高度都由折线图承担
+        header.grid(row=0, column=0, sticky="ew", padx=14, pady=(10, 6))
         try:
-            self._logo = ctk.CTkImage(Image.open(ICON_PNG), size=(40, 40))
-            ctk.CTkLabel(header, image=self._logo, text="").pack(side="left", padx=(0, 10))
+            self._logo = ctk.CTkImage(Image.open(ICON_PNG), size=(30, 30))
+            ctk.CTkLabel(header, image=self._logo, text="").pack(side="left", padx=(0, 8))
         except Exception:
             pass
-        ctk.CTkLabel(header, text=APP_NAME, font=F(19, "bold"), text_color=TEXT).pack(side="left")
-        ctk.CTkLabel(header, text="v" + APP_VERSION, font=F(11), text_color=MUTED).pack(side="left", padx=(8, 0), pady=(6, 0))
+        ctk.CTkLabel(header, text=APP_NAME, font=F(17, "bold"), text_color=TEXT).pack(side="left")
+        ctk.CTkLabel(header, text="v" + APP_VERSION, font=F(10), text_color=MUTED).pack(side="left", padx=(6, 0), pady=(5, 0))
 
         # 状态卡
-        card = ctk.CTkFrame(self, fg_color=CARD, corner_radius=16)
-        card.grid(row=1, column=0, sticky="nsew", padx=16, pady=(0, 10))
-        self.status_dot = ctk.CTkLabel(card, text="●", font=("Arial", 15), text_color=DANGER)
-        self.status_dot.grid(row=0, column=0, padx=(16, 4), pady=(12, 0), sticky="w")
-        self.conn_label = ctk.CTkLabel(card, text="未连接", font=F(13, "bold"), text_color=TEXT, anchor="w")
-        self.conn_label.grid(row=0, column=1, padx=(2, 0), pady=(12, 0), sticky="w")
-        self.device_name_label = ctk.CTkLabel(card, text="设备：无", font=F(11), text_color=MUTED, anchor="e")
-        self.device_name_label.grid(row=0, column=2, padx=(10, 16), pady=(12, 0), sticky="e")
-        self.hint_label = ctk.CTkLabel(card, text="点「扫描设备」，选中手表后连接", font=F(11), text_color=MUTED,
-                                       anchor="w", wraplength=360, justify="left")
-        self.hint_label.grid(row=1, column=0, columnspan=3, padx=(16, 16), pady=(2, 0), sticky="we")
+        card = ctk.CTkFrame(self, fg_color=CARD, corner_radius=14)
+        card.grid(row=1, column=0, sticky="ew", padx=14, pady=(0, 8))
+        self.status_dot = ctk.CTkLabel(card, text="●", font=("Arial", 13), text_color=DANGER)
+        self.status_dot.grid(row=0, column=0, padx=(14, 3), pady=(9, 0), sticky="w")
+        self.conn_label = ctk.CTkLabel(card, text="未连接", font=F(12, "bold"), text_color=TEXT, anchor="w")
+        self.conn_label.grid(row=0, column=1, padx=(2, 0), pady=(9, 0), sticky="w")
+        self.device_name_label = ctk.CTkLabel(card, text="设备：无", font=F(10), text_color=MUTED, anchor="e")
+        self.device_name_label.grid(row=0, column=2, padx=(8, 14), pady=(9, 0), sticky="e")
+        self.hint_label = ctk.CTkLabel(card, text="点「扫描设备」，选中手表后连接", font=F(10), text_color=MUTED,
+                                       anchor="w", wraplength=320, justify="left")
+        self.hint_label.grid(row=1, column=0, columnspan=3, padx=(14, 14), sticky="we")
 
-        self.big_label = ctk.CTkLabel(card, text="--", font=NUM(62), text_color=MUTED)
-        self.big_label.grid(row=2, column=0, columnspan=3, pady=(4, 0))
-        ctk.CTkLabel(card, text="BPM", font=F(11), text_color=MUTED).grid(row=3, column=0, columnspan=3)
-        self.chart_frame = ctk.CTkFrame(card, fg_color="transparent", height=52)
-        self.chart_frame.grid(row=4, column=0, columnspan=3, padx=(16, 16), pady=(6, 14), sticky="nsew")
+        self.big_label = ctk.CTkLabel(card, text="--", font=NUM(38), text_color=MUTED)
+        self.big_label.grid(row=2, column=0, columnspan=3)
+        ctk.CTkLabel(card, text="BPM", font=F(10), text_color=MUTED).grid(row=3, column=0, columnspan=3)
+        self.chart_frame = ctk.CTkFrame(card, fg_color="transparent", height=34)
+        self.chart_frame.grid(row=4, column=0, columnspan=3, padx=(14, 14), pady=(2, 8), sticky="nsew")
         self.chart = Sparkline(self.chart_frame)
         self.chart.pack(fill="both", expand=True)
         card.grid_columnconfigure(1, weight=1)
-        card.grid_rowconfigure(4, weight=1)              # 窗口拉高或压低时，多出或缺少的高度都由折线图承担
 
         # 设备连接
-        ctk.CTkLabel(self, text="设备", font=F(13, "bold"), text_color=TEXT, anchor="w").grid(row=2, column=0, sticky="w", padx=20, pady=(2, 6))
+        ctk.CTkLabel(self, text="设备", font=F(12, "bold"), text_color=TEXT, anchor="w").grid(row=2, column=0, sticky="w", padx=18, pady=(0, 4))
         row = ctk.CTkFrame(self, fg_color="transparent")
-        row.grid(row=3, column=0, sticky="ew", padx=16)
-        self.scan_button = ctk.CTkButton(row, text="扫描设备", width=84, height=36, corner_radius=10,
+        row.grid(row=3, column=0, sticky="ew", padx=14)
+        self.scan_button = ctk.CTkButton(row, text="扫描设备", width=80, height=32, corner_radius=9,
                                          fg_color=CARD2, hover_color=CARD2_HOVER, border_width=1,
-                                         border_color=LINE, text_color=TEXT, font=F(13),
+                                         border_color=LINE, text_color=TEXT, font=F(12),
                                          command=self._start_scan)
         self.scan_button.pack(side="left", padx=(0, 8))
-        self.device_combo = ctk.CTkComboBox(row, values=["点击左侧扫描设备"], state="readonly", height=36,
-                                            corner_radius=10, fg_color="#17171C", border_color=LINE,
+        self.device_combo = ctk.CTkComboBox(row, values=["点击左侧扫描设备"], state="readonly", height=32,
+                                            corner_radius=9, fg_color="#17171C", border_color=LINE,
                                             text_color=TEXT, text_color_disabled=MUTED, button_color=ACCENT,
                                             button_hover_color=ACCENT_HOVER, dropdown_fg_color=CARD,
                                             dropdown_hover_color=CARD2, dropdown_text_color=TEXT,
-                                            font=F(13), command=lambda v: self._on_combo())
+                                            font=F(12), command=lambda v: self._on_combo())
         self.device_combo.pack(side="left", fill="x", expand=True)
         self.device_combo.set("点击左侧扫描设备")
-        self.connect_button = ctk.CTkButton(self, text="连接设备", height=40, corner_radius=10, font=F(13, "bold"),
+        self.connect_button = ctk.CTkButton(self, text="连接设备", height=36, corner_radius=9, font=F(12, "bold"),
                                             fg_color=ACCENT, hover_color=ACCENT_HOVER, state="disabled",
                                             command=self._on_connect_button)
-        self.connect_button.grid(row=4, column=0, sticky="ew", padx=16, pady=(10, 4))
+        self.connect_button.grid(row=4, column=0, sticky="ew", padx=14, pady=(8, 2))
         self.autoconnect_var = ctk.BooleanVar(value=bool(self.cfg.get("autoconnect", True)))
         ctk.CTkCheckBox(self, text="下次启动自动连接上次的设备", variable=self.autoconnect_var,
-                        command=self._save_autoconnect, font=F(12), text_color=MUTED,
+                        command=self._save_autoconnect, font=F(11), text_color=MUTED,
                         fg_color=ACCENT, hover_color=ACCENT_HOVER, checkmark_color="#FFFFFF",
-                        border_color="#5A5A68", checkbox_height=18, checkbox_width=18).grid(row=5, column=0, pady=(2, 10))
+                        border_color="#5A5A68", checkbox_height=16, checkbox_width=16).grid(row=5, column=0, pady=(2, 8))
 
         # 标签页
-        self.tabs = ctk.CTkTabview(self, width=388, height=252, corner_radius=14, fg_color=CARD,
+        self.tabs = ctk.CTkTabview(self, width=388, height=196, corner_radius=12, fg_color=CARD,
                                    segmented_button_selected_color=CARD2,
                                    segmented_button_selected_hover_color=CARD2_HOVER,
                                    segmented_button_unselected_color=CARD,
                                    segmented_button_unselected_hover_color="#26262D",
                                    segmented_button_fg_color=TEXT, text_color=MUTED)
-        self.tabs.grid(row=6, column=0, sticky="ew", padx=16, pady=(0, 8))
+        self.tabs.grid(row=6, column=0, sticky="ew", padx=14, pady=(0, 6))
         for name in ("悬浮窗", "远程分享", "关于"):
             self.tabs.add(name)
         self._build_hud_tab(self.tabs.tab("悬浮窗"))
         self._build_share_tab(self.tabs.tab("远程分享"))
         self._build_about_tab(self.tabs.tab("关于"))
 
-        ctk.CTkLabel(self, text="手表需停留在心率页面 · 断线会自动重连", font=F(11), text_color=MUTED).grid(row=7, column=0, pady=(0, 12))
+        ctk.CTkLabel(self, text="手表需停留在心率页面 · 断线会自动重连", font=F(10), text_color=MUTED).grid(row=7, column=0, pady=(0, 8))
+        self._tighten_labels()
         self._fit_window()
 
+    def _tighten_labels(self):
+        """CTkLabel 默认高 28（逻辑像素），小字号文字会白占一行高度，这里压到 18。"""
+        def walk(w):
+            for c in w.winfo_children():
+                if isinstance(c, ctk.CTkLabel):
+                    try:
+                        f = c.cget("font")
+                        size = int(f.cget("size")) if hasattr(f, "cget") else 0
+                        if 0 < size <= 12 and not c.cget("image"):
+                            c.configure(height=18)
+                    except Exception:
+                        pass
+                walk(c)
+        walk(self)
+
     def _fit_window(self):
-        """三个标签页等高；窗口可自由缩放，并记住上次的大小和位置。"""
+        """三个标签页等高；窗口贴合屏幕可用区域，最小尺寸不会超出屏幕。
+
+        customtkinter 的 geometry()/minsize() 收的是逻辑像素，winfo_* 与
+        GetSystemMetrics 返回的是物理像素，这里统一按 D 换算；否则在 125%/150%
+        缩放的屏幕上，窗口会比算出来的尺寸再放大一倍，永远显示不全。
+        """
         try:
-            scale = self.tabs._get_widget_scaling()
+            D = float(self._get_window_scaling()) or 1.0
+            sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
+            max_w = max(int(392 * D), sw - 60)
+            max_h = max(int(480 * D), sh - 48)                  # 留出任务栏和边距
             req = 0
             for n in ("悬浮窗", "远程分享", "关于"):     # 逐个切换，量出内容最多的那个标签页需要的高度
                 self.tabs.set(n)
                 self.update_idletasks()
                 req = max(req, self.tabs.winfo_reqheight())
             self.tabs.set("悬浮窗")
-            self.tabs.configure(height=max(252, int(math.ceil(req / scale))))
+            self.tabs.configure(height=max(150, int(math.ceil(req / D))))   # 传逻辑像素
             self.update_idletasks()
             self.tabs.grid_propagate(False)       # 高度只由这里决定，切换标签页时窗口不再跳动
             # set() 会在 100ms 后隐藏其它标签页，上面的连续切换会把当前页也隐藏掉，这里再显示一次
             self._restore_tab = "悬浮窗"
             self.after(200, self._restore_current_tab)
-            # 默认大小 = 刚好放下全部内容；允许再缩小一些，缩小时折线图变矮
-            ch = int(60 * scale)                       # 折线图默认高度随系统缩放变化
-            self.chart.configure(height=ch)
+            self.chart.configure(height=int(28 * D))    # 折线图高度随系统缩放变化
             self.update_idletasks()
-            mw, mh = self.winfo_reqwidth(), self.winfo_reqheight()
-            dw, dh = 40, ch - 36
-            self.minsize(mw - dw, mh - dh)
-            vx, vy, vw, vh = virtual_screen()           # 多显示器时按整个虚拟桌面计算
-            w = min(max(mw - dw, int(self.cfg.get("win_w") or mw)), vw - 40)
-            h = min(max(mh - dh, int(self.cfg.get("win_h") or mh)), vh - 80)
+            nat_w, nat_h = self.winfo_reqwidth(), self.winfo_reqheight()
+            w = min(max(nat_w, int(392 * D)), max_w)
+            h = min(max(nat_h, int(480 * D)), max_h)
+            self.minsize(int(min(int(392 * D), w) / D), int(max(int(430 * D), min(nat_h - 96, max_h)) / D))
+            vx, vy, vw, vh = virtual_screen()                   # 多显示器时按整个虚拟桌面计算
             x, y = self.cfg.get("win_x"), self.cfg.get("win_y")
             if x is None or y is None:
-                sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
-                x, y = (sw - w) // 2, max(0, (sh - h) // 2 - 40)
+                x, y = (sw - w) // 2, max(0, (sh - h) // 2 - 30)
             elif not (vx - w + 140 <= int(x) <= vx + vw - 140 and vy <= int(y) <= vy + vh - 100):
                 x, y = vx + 60, vy + 60                  # 上次的位置已不在任何屏幕上（如拔掉了外接显示器）
-            self.geometry(f"{w}x{h}+{int(x)}+{int(y)}")
+            # 记住的尺寸也不能超过当前屏幕，否则换了显示器就显示不全
+            w = min(max(int(self.cfg.get("win_w") or w), int(392 * D)), max_w)
+            h = min(max(int(self.cfg.get("win_h") or h), int(480 * D)), max_h)
+            self.geometry(f"{round(w / D)}x{round(h / D)}+{int(x)}+{int(y)}")
             if self.cfg.get("win_max"):
                 self.state("zoomed")
         except Exception:
@@ -909,99 +931,99 @@ class HRControlApp(ctk.CTk):
 
     def _build_hud_tab(self, tab):
         top = ctk.CTkFrame(tab, fg_color="transparent")
-        top.pack(fill="x", padx=14, pady=(10, 2))
+        top.pack(fill="x", padx=12, pady=(6, 2))
         self.hud_var = ctk.BooleanVar(value=bool(self.cfg.get("hud_visible", True)))
-        ctk.CTkSwitch(top, text="显示悬浮窗", variable=self.hud_var, command=self._toggle_hud, font=F(13),
+        ctk.CTkSwitch(top, text="显示悬浮窗", variable=self.hud_var, command=self._toggle_hud, font=F(12),
                       text_color=TEXT, progress_color=ACCENT, button_color="#FFFFFF",
                       button_hover_color="#E8E8EE", fg_color=TRACK).pack(side="left")
         self.click_var = ctk.BooleanVar(value=bool(self.cfg.get("click_through", False)))
         ctk.CTkSwitch(top, text="鼠标穿透（游戏用）", variable=self.click_var,
-                      command=self._toggle_click_through, font=F(13), text_color=TEXT, progress_color=ACCENT,
+                      command=self._toggle_click_through, font=F(12), text_color=TEXT, progress_color=ACCENT,
                       button_color="#FFFFFF", button_hover_color="#E8E8EE", fg_color=TRACK).pack(side="right")
-        ctk.CTkLabel(tab, text="拖动移动 · 滚轮缩放 · 右键隐藏", font=F(11), text_color=MUTED, anchor="w").pack(
-            fill="x", padx=14)
+        ctk.CTkLabel(tab, text="拖动移动 · 滚轮缩放 · 右键隐藏", font=F(10), text_color=MUTED, anchor="w").pack(
+            fill="x", padx=12)
 
         size_row = ctk.CTkFrame(tab, fg_color="transparent")
-        size_row.pack(fill="x", padx=14, pady=(8, 0))
-        ctk.CTkLabel(size_row, text="字号", font=F(13), text_color=TEXT).pack(side="left")
-        self.size_value = ctk.CTkLabel(size_row, text=str(int(self.cfg.get("size", 60))), font=F(12), text_color=MUTED, width=34)
+        size_row.pack(fill="x", padx=12, pady=(6, 0))
+        ctk.CTkLabel(size_row, text="字号", font=F(12), text_color=TEXT).pack(side="left")
+        self.size_value = ctk.CTkLabel(size_row, text=str(int(self.cfg.get("size", 60))), font=F(11), text_color=MUTED, width=30)
         self.size_value.pack(side="right")
-        self.size_slider = ctk.CTkSlider(size_row, from_=30, to=150, number_of_steps=120, height=18,
+        self.size_slider = ctk.CTkSlider(size_row, from_=30, to=150, number_of_steps=120, height=16,
                                          progress_color=ACCENT, button_color="#FFFFFF",
                                          button_hover_color="#E8E8EE", fg_color=TRACK,
                                          command=self._on_size_change)
         self.size_slider.set(int(self.cfg.get("size", 60)))
-        self.size_slider.pack(side="left", fill="x", expand=True, padx=(12, 8))
+        self.size_slider.pack(side="left", fill="x", expand=True, padx=(10, 8))
         self.size_slider.bind("<ButtonRelease-1>", lambda e: self.schedule_save())
 
         color_row = ctk.CTkFrame(tab, fg_color="transparent")
-        color_row.pack(fill="x", padx=14, pady=(10, 2))
-        ctk.CTkLabel(color_row, text="固定颜色", font=F(13), text_color=TEXT).pack(side="left")
-        self.color_entry = ctk.CTkEntry(color_row, placeholder_text="留空 = 按心率区间自动变色", height=32,
+        color_row.pack(fill="x", padx=12, pady=(6, 2))
+        ctk.CTkLabel(color_row, text="固定颜色", font=F(12), text_color=TEXT).pack(side="left")
+        self.color_entry = ctk.CTkEntry(color_row, placeholder_text="留空 = 按心率区间自动变色", height=28,
                                         corner_radius=8, fg_color="#17171C", border_color=LINE,
-                                        text_color=TEXT, placeholder_text_color="#6A6A76", font=F(12))
+                                        text_color=TEXT, placeholder_text_color="#6A6A76", font=F(11))
         if self.cfg.get("color"):
             self.color_entry.insert(0, self.cfg["color"])
-        self.color_entry.pack(side="left", fill="x", expand=True, padx=(10, 6))
+        self.color_entry.pack(side="left", fill="x", expand=True, padx=(8, 6))
         self.color_entry.bind("<Return>", lambda e: self._apply_color())
-        ctk.CTkButton(color_row, text="应用", width=52, height=32, corner_radius=8, font=F(12),
+        ctk.CTkButton(color_row, text="应用", width=48, height=28, corner_radius=8, font=F(11),
                       fg_color=CARD2, hover_color=CARD2_HOVER, border_width=1, border_color=LINE,
                       text_color=TEXT, command=self._apply_color).pack(side="right")
 
         legend = ctk.CTkFrame(tab, fg_color="transparent")
-        legend.pack(fill="x", padx=14, pady=(4, 0))
+        legend.pack(fill="x", padx=12, pady=(2, 0))
         for col, txt in ((OK, "＜100 轻松"), (WARN, "100–120 燃脂"), (ORANGE, "120–140 有氧"), (DANGER, "＞140 极限")):
-            ctk.CTkLabel(legend, text="●", font=("Arial", 12), text_color=col).pack(side="left", padx=(0, 3))
-            ctk.CTkLabel(legend, text=txt, font=F(11), text_color=MUTED).pack(side="left", padx=(0, 10))
-        ctk.CTkLabel(tab, text="悬浮窗预览", font=F(11), text_color=MUTED, anchor="w").pack(fill="x", padx=14, pady=(12, 0))
-        self.preview_label = ctk.CTkLabel(tab, text="--", font=NUM(34), text_color=MUTED, height=48)
-        self.preview_label.pack(fill="x", padx=14)
+            ctk.CTkLabel(legend, text="●", font=("Arial", 11), text_color=col).pack(side="left", padx=(0, 3))
+            ctk.CTkLabel(legend, text=txt, font=F(10), text_color=MUTED).pack(side="left", padx=(0, 10))
+        ctk.CTkLabel(tab, text="悬浮窗预览", font=F(10), text_color=MUTED, anchor="w").pack(fill="x", padx=12, pady=(8, 0))
+        self.preview_label = ctk.CTkLabel(tab, text="--", font=NUM(28), text_color=MUTED, height=38)
+        self.preview_label.pack(fill="x", padx=12)
 
     def _build_share_tab(self, tab):
         self.web_var = ctk.BooleanVar(value=False)
         ctk.CTkSwitch(tab, text="Web 服务（同一网络 / IPv6 直接访问）", variable=self.web_var,
-                      command=self._toggle_web, font=F(13), text_color=TEXT, progress_color=ACCENT,
+                      command=self._toggle_web, font=F(12), text_color=TEXT, progress_color=ACCENT,
                       button_color="#FFFFFF", button_hover_color="#E8E8EE", fg_color=TRACK).pack(
-            anchor="w", padx=14, pady=(10, 2))
+            anchor="w", padx=12, pady=(6, 2))
         self._share_row(tab, "内网", "ipv4_entry", "ipv4_copy")
         self._share_row(tab, "IPv6", "ipv6_entry", "ipv6_copy")
         self.mqtt_var = ctk.BooleanVar(value=False)
         ctk.CTkSwitch(tab, text="MQTT 云同步（网页观看端 / MC 服务器）", variable=self.mqtt_var,
-                      command=self._toggle_mqtt, font=F(13), text_color=TEXT, progress_color=ACCENT,
+                      command=self._toggle_mqtt, font=F(12), text_color=TEXT, progress_color=ACCENT,
                       button_color="#FFFFFF", button_hover_color="#E8E8EE", fg_color=TRACK).pack(
-            anchor="w", padx=14, pady=(10, 2))
+            anchor="w", padx=12, pady=(6, 2))
         trow = ctk.CTkFrame(tab, fg_color="transparent")
-        trow.pack(fill="x", padx=14, pady=(2, 0))
-        ctk.CTkLabel(trow, text="频道", font=F(12), text_color=MUTED).pack(side="left", padx=(0, 8))
-        self.topic_entry = ctk.CTkEntry(trow, placeholder_text="MQTT 频道", height=32, corner_radius=8,
-                                        fg_color="#17171C", border_color=LINE, text_color=TEXT, font=F(12))
+        trow.pack(fill="x", padx=12, pady=(2, 0))
+        ctk.CTkLabel(trow, text="频道", font=F(11), text_color=MUTED).pack(side="left", padx=(0, 6))
+        self.topic_entry = ctk.CTkEntry(trow, placeholder_text="MQTT 频道", height=28, corner_radius=8,
+                                        fg_color="#17171C", border_color=LINE, text_color=TEXT, font=F(11))
         self.topic_entry.insert(0, self.cfg.get("topic", DEFAULT_TOPIC))
         self.topic_entry.pack(side="left", fill="x", expand=True, padx=(0, 6))
         self.topic_entry.bind("<Return>", lambda e: self._apply_topic())
-        ctk.CTkButton(trow, text="应用", width=52, height=32, corner_radius=8, font=F(12), fg_color=CARD2,
+        ctk.CTkButton(trow, text="应用", width=48, height=28, corner_radius=8, font=F(11), fg_color=CARD2,
                       hover_color=CARD2_HOVER, border_width=1, border_color=LINE, text_color=TEXT,
                       command=self._apply_topic).pack(side="right")
         brow = ctk.CTkFrame(tab, fg_color="transparent")
-        brow.pack(fill="x", padx=14, pady=(8, 0))
-        self.viewer_btn = ctk.CTkButton(brow, text="复制网页观看链接", height=32, corner_radius=8, font=F(12),
+        brow.pack(fill="x", padx=12, pady=(6, 0))
+        self.viewer_btn = ctk.CTkButton(brow, text="复制网页观看链接", height=28, corner_radius=8, font=F(11),
                                         fg_color=CARD2, hover_color=CARD2_HOVER, border_width=1,
                                         border_color=LINE, text_color=TEXT, command=self._copy_viewer)
         self.viewer_btn.pack(side="left", fill="x", expand=True, padx=(0, 6))
-        ctk.CTkButton(brow, text="打开观看页", width=92, height=32, corner_radius=8, font=F(12), fg_color=CARD2,
+        ctk.CTkButton(brow, text="打开观看页", width=88, height=28, corner_radius=8, font=F(11), fg_color=CARD2,
                       hover_color=CARD2_HOVER, border_width=1, border_color=LINE, text_color=TEXT,
                       command=self._open_viewer).pack(side="right")
-        ctk.CTkLabel(tab, text="首次开启请在防火墙弹窗勾选专用 + 公用网络（端口 8088）", font=F(11),
-                     text_color=MUTED, anchor="w").pack(fill="x", padx=14, pady=(6, 0))
+        ctk.CTkLabel(tab, text="首次开启请在防火墙弹窗勾选专用 + 公用网络（端口 8088）", font=F(10),
+                     text_color=MUTED, anchor="w").pack(fill="x", padx=12, pady=(4, 0))
 
     def _share_row(self, tab, tag, entry_attr, btn_attr):
         row = ctk.CTkFrame(tab, fg_color="transparent")
-        row.pack(fill="x", padx=14, pady=(3, 0))
-        ctk.CTkLabel(row, text=tag, font=F(12), text_color=MUTED, width=44, anchor="w").pack(side="left", padx=(0, 6))
-        entry = ctk.CTkEntry(row, placeholder_text="服务未开启", height=30, corner_radius=8, fg_color="#17171C",
-                             border_color=LINE, text_color=TEXT, placeholder_text_color="#6A6A76", font=F(12))
+        row.pack(fill="x", padx=12, pady=(2, 0))
+        ctk.CTkLabel(row, text=tag, font=F(11), text_color=MUTED, width=38, anchor="w").pack(side="left", padx=(0, 6))
+        entry = ctk.CTkEntry(row, placeholder_text="服务未开启", height=26, corner_radius=8, fg_color="#17171C",
+                             border_color=LINE, text_color=TEXT, placeholder_text_color="#6A6A76", font=F(11))
         entry.configure(state="readonly")
         entry.pack(side="left", fill="x", expand=True, padx=(0, 6))
-        btn = ctk.CTkButton(row, text="复制", width=52, height=30, corner_radius=8, font=F(12), fg_color=CARD2,
+        btn = ctk.CTkButton(row, text="复制", width=48, height=26, corner_radius=8, font=F(11), fg_color=CARD2,
                             hover_color=CARD2_HOVER, border_width=1, border_color=LINE, text_color=TEXT,
                             state="disabled", command=lambda: self._copy_from(entry, btn))
         btn.pack(side="right")
@@ -1010,25 +1032,25 @@ class HRControlApp(ctk.CTk):
 
     def _build_about_tab(self, tab):
         row = ctk.CTkFrame(tab, fg_color="transparent")
-        row.pack(fill="x", padx=14, pady=(16, 4))
+        row.pack(fill="x", padx=12, pady=(10, 2))
         try:
-            logo = ctk.CTkImage(Image.open(ICON_PNG), size=(56, 56))
-            ctk.CTkLabel(row, image=logo, text="").pack(side="left", padx=(0, 14))
+            logo = ctk.CTkImage(Image.open(ICON_PNG), size=(40, 40))
+            ctk.CTkLabel(row, image=logo, text="").pack(side="left", padx=(0, 10))
         except Exception:
             pass
         col = ctk.CTkFrame(row, fg_color="transparent")
         col.pack(side="left", fill="x", expand=True)
-        ctk.CTkLabel(col, text=APP_NAME + "  v" + APP_VERSION, font=F(16, "bold"), text_color=TEXT, anchor="w").pack(anchor="w")
-        ctk.CTkLabel(col, text="用蓝牙读取手表心率，显示在桌面悬浮窗、\n手机网页和 Minecraft 计分板。", font=F(12),
+        ctk.CTkLabel(col, text=APP_NAME + "  v" + APP_VERSION, font=F(14, "bold"), text_color=TEXT, anchor="w").pack(anchor="w")
+        ctk.CTkLabel(col, text="用蓝牙读取手表心率，显示在桌面悬浮窗、\n手机网页和 Minecraft 计分板。", font=F(11),
                      text_color=MUTED, anchor="w", justify="left").pack(anchor="w")
         links = ctk.CTkFrame(tab, fg_color="transparent")
-        links.pack(fill="x", padx=14, pady=(14, 0))
+        links.pack(fill="x", padx=12, pady=(10, 0))
         for text, url in (("项目主页", REPO_URL), ("使用教程", REPO_URL + "#readme"),
                           ("问题反馈", REPO_URL + "/issues")):
-            ctk.CTkButton(links, text=text, height=32, corner_radius=8, font=F(12), fg_color=CARD2,
+            ctk.CTkButton(links, text=text, height=28, corner_radius=8, font=F(11), fg_color=CARD2,
                           hover_color=CARD2_HOVER, border_width=1, border_color=LINE, text_color=TEXT,
                           command=lambda u=url: webbrowser.open(u)).pack(side="left", fill="x", expand=True, padx=3)
-        ctk.CTkLabel(tab, text="MIT License · 非医疗设备，数据仅供参考", font=F(11), text_color=MUTED).pack(pady=(12, 0))
+        ctk.CTkLabel(tab, text="MIT License · 非医疗设备，数据仅供参考", font=F(10), text_color=MUTED).pack(pady=(8, 0))
 
     # ---------- 通用交互 ----------
     def _set_entry(self, entry, text):

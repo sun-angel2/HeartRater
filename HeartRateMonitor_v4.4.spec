@@ -40,7 +40,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='HeartRateMonitor_v4.3',
+    name='HeartRateMonitor_v4.4',
     icon='assets/app.ico',
     debug=False,
     bootloader_ignore_signals=False,

@@ -1,4 +1,4 @@
-# Code walkthrough — v4.3
+# Code walkthrough — v4.4
 
 [简体中文](Readings.md) · **English** · [日本語](Readings.ja.md)
 
@@ -94,8 +94,8 @@ EVENT_Q = queue.Queue()         # background threads -> UI thread
 
 - `assets/app.ico`: a multi-size icon from 16 to 256 pixels, used as the exe file icon and the window icon.
 - `assets/icon.png`: a 512-pixel transparent icon used in the UI and in the README.
-- `HeartRateMonitor_v4.3.spec`: the PyInstaller spec, collecting all resources of customtkinter and bleak and bundling the `assets/` folder.
-- `v4.3编译.bat`: builds the exe with a single command.
+- `HeartRateMonitor_v4.4.spec`: the PyInstaller spec, collecting all resources of customtkinter and bleak and bundling the `assets/` folder.
+- `v4.4编译.bat`: builds the exe with a single command.
 
 ## 4. Architecture
 

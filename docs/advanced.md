@@ -1,4 +1,4 @@
-# 进阶文档 — v4.3
+# 进阶文档 — v4.4
 
 **简体中文** · [English](advanced.en.md) · [日本語](advanced.ja.md)
 
@@ -91,11 +91,11 @@ Broker 为公共 `broker.emqx.io:1883`（网页走 WSS 8084），如需自建改
 
 ```bash
 pip install -r requirements.txt pyinstaller
-pyinstaller HeartRateMonitor_v4.3.spec
-# 产物在 dist/HeartRateMonitor_v4.3.exe
+pyinstaller HeartRateMonitor_v4.4.spec
+# 产物在 dist/HeartRateMonitor_v4.4.exe
 ```
 
-或直接双击 `v4.3编译.bat`。BLE 依赖 bleak 的 WinRT 后端，打包钩子会自动收集。图标来自 `assets/app.ico`，同时作为 exe 文件图标和窗口图标；`assets/` 目录会一并打包进 exe。
+或直接双击 `v4.4编译.bat`。BLE 依赖 bleak 的 WinRT 后端，打包钩子会自动收集。图标来自 `assets/app.ico`，同时作为 exe 文件图标和窗口图标；`assets/` 目录会一并打包进 exe。
 
 ## 目录结构
 
@@ -107,7 +107,7 @@ sender.html               网页发送端（Web Bluetooth + MQTT 发布）
 pulsoid.html              Pulsoid Widget 嵌入页（?id= / ?url= 可覆盖）
 assets/                   图标（app.ico 多尺寸，icon.png 512px）
 docs/                     进阶文档、界面截图与演示 GIF
-HeartRateMonitor_v4.3.spec / v4.3编译.bat   打包配置
+HeartRateMonitor_v4.4.spec / v4.4编译.bat   打包配置
 mc_sync_config.example.json  MC 网关配置模板
 requirements.txt          Python 依赖
 Readings.md               代码导读

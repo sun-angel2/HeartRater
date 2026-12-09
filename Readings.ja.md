@@ -1,4 +1,4 @@
-# コードガイド — v4.3
+# コードガイド — v4.4
 
 [简体中文](Readings.md) · [English](Readings.en.md) · **日本語**
 
@@ -94,8 +94,8 @@ EVENT_Q = queue.Queue()         # バックグラウンドスレッド -> UI ス
 
 - `assets/app.ico`：16〜256 ピクセルのマルチサイズアイコンで、exe のファイルアイコンとウィンドウアイコンに使います。
 - `assets/icon.png`：512 ピクセルの透過アイコンで、UI 内の表示と README に使います。
-- `HeartRateMonitor_v4.3.spec`：PyInstaller の設定で、customtkinter と bleak のリソースをすべて収集し、`assets/` フォルダも同梱します。
-- `v4.3编译.bat`：1 行のコマンドでビルドを完了します。
+- `HeartRateMonitor_v4.4.spec`：PyInstaller の設定で、customtkinter と bleak のリソースをすべて収集し、`assets/` フォルダも同梱します。
+- `v4.4编译.bat`：1 行のコマンドでビルドを完了します。
 
 ## 4. 構成図
 
